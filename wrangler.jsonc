@@ -1,9 +1,44 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "cargregator",
-  "main": ".open-next/worker.js",
-  "compatibility_date": "2026-10-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "routes": [{ "pattern": "cars.jelnikar.dev", "custom_domain": true }]
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "cargregator",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-10-01",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"routes": [
+		{
+			"pattern": "cars.jelnikar.dev",
+			"custom_domain": true
+		}
+	],
+	// OpenNext cache (open-next.config.ts). The cache bucket is private; `cargregator` is the public photo bucket.
+	"r2_buckets": [
+		{
+			"binding": "NEXT_INC_CACHE_R2_BUCKET",
+			"bucket_name": "cargregator-cache"
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "NEXT_TAG_CACHE_D1",
+			"database_name": "cargregator-tag-cache",
+			"database_id": "dafa1581-ac96-4593-85fe-7b07749b2912"
+		}
+	],
+	// The memory queue re-renders stale ISR pages by calling this worker.
+	"services": [
+		{
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "cargregator"
+		}
+	],
+	// Per-request logs with CPU time, to see which routes are expensive.
+	"observability": {
+		"enabled": true
+	}
 }
