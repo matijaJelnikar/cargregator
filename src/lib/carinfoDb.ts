@@ -182,6 +182,12 @@ export async function modelSummaries(makeId: string): Promise<Map<string, ModelS
   return out;
 }
 
+/** Ids of the models with at least one generation that has a published report (sitemap: thin pages stay out). */
+export async function reportedModelIds(): Promise<Set<string>> {
+  const rows = await get<{ model_id: string }[]>("generations?select=model_id&status=in.(ai_checked,reviewed)");
+  return new Set(rows.map((r) => r.model_id));
+}
+
 const LIKELIHOOD = { low: 1, med: 2, high: 3 } as const;
 
 /** Most likely and most expensive first: likelihood times the upper repair cost (unknown cost counts as 500 EUR). */

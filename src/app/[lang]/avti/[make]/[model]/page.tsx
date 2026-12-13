@@ -41,6 +41,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/avti/[make
     title: `${name}: ${dict.carInfo.title}`,
     description,
     alternates: alternates(lang, `/avti/${p.make}/${p.model}/`),
+    // Thin page until a report exists; a failed fetch (gens empty) must not de-index it.
+    ...(gens.length > 0 && !reported ? { robots: { index: false, follow: true } } : {}),
     ...(photo?.image_url ? { openGraph: { images: [{ url: photo.image_url, alt: `${name} ${photo.name}` }] } } : {}),
   };
 }

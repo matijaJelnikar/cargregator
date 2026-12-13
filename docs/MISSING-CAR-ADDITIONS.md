@@ -46,6 +46,19 @@ Full bilingual preview: `data-raw/carinfo/additions/20261103-batch-002/volkswage
 
 Disposable PostgreSQL validation passed exact counts, image attribution, repeat safety, manual-edit and sibling protection, alias rejection and rollback on a loader failure. The photo was downloaded, visually checked, uploaded to R2 and publicly verified. No Supabase writes were executed by Codex. This car remains part of the 168 absent candidates until Matija loads the SQL; 167 other candidates remain unresearched.
 
+## Coming-soon batch (2026-12-13): the rest of the backlog as skeletons
+
+By 2026-12-13 the live database had 959 generations, and 115 of the catalogue's missing generations had been added. The remaining 18 generations and 33 models are now prepared as `skeleton` generations. The guide shows their years and engines with "full report coming soon". Such pages are `noindex`, and models without any report are left out of the sitemap until a report is loaded.
+
+- **Taxonomy:** `src/data/makes.ts` gains the 35 catalogue models. That includes Toyota MR2 and Alfa Romeo Brera, which were already in `carinfo.models` but had no page. Site adapters without a code for a new model skip the model filter.
+- **Generations and engines:** these come from `scripts/carinfo/knowledge.ts` (Sonnet, and Opus for Opel Omega). They are model knowledge without EEA data, so they need the usual verification when the full report is written. The answers are in `data-raw/carinfo/skeleton/knowledge/`.
+- **Local SQL:** `data-raw/carinfo/sql/coming-soon-20261213.sql`, built by `node scripts/carinfo/skeleton-additions.ts <out.sql> --skip alfa-romeo-spider/4c <modelIds...>`.
+  - It adds 65 generations with 271 engines, and inserts the missing models with `on conflict do nothing`.
+  - It is insert-only and never calls `load_skeleton`. Existing generations are skipped: same slug, same code in overlapping years, or two years of overlap.
+  - Generations that ended before 2000 are left out.
+  - A disposable PostgreSQL 16 run seeded with the live generations confirmed exact counts, untouched existing rows, and that a repeat run is a no-op.
+- **Photos:** after the SQL is loaded, run `node scripts/carinfo/images.ts fetch <modelIds...>`, then `upload` and `sql`.
+
 ## Next research
 
 Volkswagen Golf V, Passat B6 and Polo IV are the next priority. Manufacturer engine tables have been located; report text and variant-specific mechanical claims still need verification. They are not included in either prepared batch. Missing taxonomy models require separate verified model additions before generation import.
