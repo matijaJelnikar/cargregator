@@ -42,6 +42,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/avti/[make
     title: name,
     description: `${name}. ${dict.carInfo.intro}`,
     alternates: alternates(lang, `/avti/${p.make}/${p.model}/${p.gen}/${p.engine}/`),
+    // Thin page until the generation has a report.
+    ...(!hasReport(found.gen) ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
